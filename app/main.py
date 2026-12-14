@@ -2,14 +2,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
-from app.db.database import engine, Base, get_db
+from app.db.database import engine, get_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # TODO: use Alembic later
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
     yield
+    await engine.dispose()
 
 app = FastAPI(lifespan=lifespan)
 
