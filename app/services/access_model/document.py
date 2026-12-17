@@ -1,51 +1,41 @@
 import json
 from dataclasses import dataclass
+from .errors import ModelIssue, IssueCode
 
-@dataclass
-class RelationDoc():
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+class StrictModel(BaseModel):
+    model_config=ConfigDict(strict=True, extra="forbid")
+
+class RelationDoc(StrictModel):
     name : str
     subjects : list[str]
 
-@dataclass
-class PermissionDoc():
+class PermissionDoc(StrictModel):
     name : str
     expression : str
 
-@dataclass
-class TypeDoc():
+class TypeDoc(StrictModel):
     name : str
-    relations : list[RelationDoc]
-    permissions : list[PermissionDoc]
+    relations : list[RelationDoc] = []
+    permissions : list[PermissionDoc] = []
 
-@dataclass
-class ModelDoc():
+class ModelDoc(StrictModel):
     types : list[TypeDoc]
-
-@dataclass
-class Loc():
-    path : str
-    line : int
-    col : int
-
-@dataclass
-class ModelIssue():
-    code : str
-    message : str | None = None
-    pos : Loc | None = None
 
 
 def load_document(source : str) -> tuple[ModelDoc | None, list[ModelIssue]]:
     try:
         data = json.loads(source, object_pairs_hook=reject_duplicates)
     except DuplicateKeyError as e:
-        return None, [ModelIssue("DUPLICATE_KEY", f"duplicate key '{e.key}' found")]
+        return None, [ModelIssue(IssueCode.DUPLICATE_KEY, f"duplicate key '{e.key}' found")]
     except json.JSONDecodeError as e:
-        return None, [ModelIssue("INVALID_JSON", e.msg)]
+        return None, [ModelIssue(IssueCode.INVALID_JSON, e.msg)]
 
     try:
         access_model = ModelDoc(**data)
-    except:
-        return None, [ModelIssue("VALIDATION_ERROR", e.msg)]
+    except ValidationError as e:
+        return None, [ModelIssue(IssueCode.INVALID_STRUCTURE, str(e))]
 
     return access_model, []
 
