@@ -3,6 +3,7 @@ from fastapi import FastAPI, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.db.database import engine, get_db
+from app.routers import access_model
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -10,6 +11,8 @@ async def lifespan(app: FastAPI):
     await engine.dispose()
 
 app = FastAPI(lifespan=lifespan)
+
+app.include_router(access_model.router)
 
 @app.get("/health")
 async def health_check(db: AsyncSession = Depends(get_db)):
