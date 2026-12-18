@@ -1,0 +1,112 @@
+type user {}
+
+type team {
+    relation owner : user
+    relation member : user | team.member
+}
+
+type folder {
+    relation parent : folder
+    relation owner : user
+    relation viewer : user | team.member
+    permission view : owner or viewer or parent.view
+}
+
+type document {
+    relation folder : folder
+    relation owner : user
+    relation editor : user | team.member
+    relation viewer : user | team.member
+    relation banned : user
+    permission edit : (owner or editor) but not banned
+    permission view : (edit or viewer or folder.view) but not banned
+    permission delete : owner
+}
+
+
+NEW JSON format (access model):
+
+```
+{
+    "types" : [
+        { 
+            "name" : "user"
+        },
+        {
+            "name" : "document",
+            "relations" : [
+                {
+                    "name" : "owner",
+                    "subjects" : [ "user" ]
+                    },
+                {
+                    "name" : "member",
+                    "subjects" : [ "user", "team.member"]
+                }
+            ]
+        },
+        {
+            "name" : "folder",
+            "relations" : [
+                {
+                    "name" : "parent",
+                    "subjects" : [ "folder" ]
+                },
+                {
+                    "name" : "owner"
+                    "subjects" : [ "user" ]
+                },
+                {
+                    "name" : "viewer",
+                    "subjects" : [ "user", "team.member" ]
+                },
+                {
+                    "name" : "editor",
+                    "subjects" : [ "user", "team.member" ]
+                }
+            ],
+            "permissions" : [
+                {
+                    "name" : "view"
+                    "expression" : "(owner or viewer) or parent.view"
+                }
+            ] 
+        },
+        {
+            "name" : "document",
+            "relations" : [
+                {
+                    "name" : "folder",
+                    "subjects" : [ "folder" ]
+                },
+                {
+                    "name" : "owner"
+                    "subjects" : [ "user" ]
+                },
+                {
+                    "name" : "viewer",
+                    "subjects" : [ "user", "team.member" ]
+                },
+                {
+                    "name" : "banned",
+                    "subjects" : [ "user"]
+                }
+            ],
+            "permissions" : [
+                {
+                    "name" : "edit"
+                    "expression" : "(owner or editor) but not banned"
+                },
+                {
+                    "name" : "view"
+                    "expression" : "(edit or viewer or folder.view) but not banned"
+                },
+                {
+                    "name" : "delete"
+                    "expression" : "owner"
+                }
+            ] 
+        }
+    ]
+}
+```
