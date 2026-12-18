@@ -90,7 +90,7 @@ def upgrade() -> None:
     )
     # A default tenant exists from the first start
     op.execute(
-        "INSERT INTO tenants (id, display_name) VALUES ('default', 'Default tenant') "
+        "INSERT INTO tenants (id, display_name) VALUES ('1', 'Default tenant') "
         "ON CONFLICT (id) DO NOTHING"
     )
     # ### end Alembic commands ###
